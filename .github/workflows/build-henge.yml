@@ -97,6 +97,17 @@ jobs:
         working-directory: Henge
         run: make ios-lib
 
+      # The 27.1 SDK on some runner images fails with "Foundation/NSURLHandle.h not found" inside
+      # the SDK's own NSURL.h. List the Xcodes installed and build with 27.0 when it is there.
+      - name: Choose Xcode
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          if [ -d /Applications/Xcode_27.0.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+          fi
+          xcode-select -p
+          xcodebuild -version
+
       - name: Package Henge.ipa
         working-directory: Henge
         run: zsh ios/scripts/package_ipa.sh
