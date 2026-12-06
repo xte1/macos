@@ -20,6 +20,13 @@ xcodebuild -project Henge.xcodeproj -scheme Henge -configuration Release -sdk ip
     -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > "$DD.buildlog" 2>&1 || {
     # Never package what an older build left behind.
     grep -E "error:|BUILD" "$DD.buildlog" | sort -u
+    # Show what led to the first error (which file was compiling, what it included): the lines above
+    # tell where a header problem comes from, which the error line alone does not.
+    echo "==> context of the first error:" >&2
+    grep -n -m1 "error:" "$DD.buildlog" | cut -d: -f1 | while read -r n; do
+        sed -n "$((n > 25 ? n - 25 : 1)),$((n + 5))p" "$DD.buildlog" | cut -c1-300
+    done
+    echo "==> Xcode in use: $(xcode-select -p 2>/dev/null)" >&2
     echo "==> the build failed; nothing packaged" >&2
     exit 1
 }
