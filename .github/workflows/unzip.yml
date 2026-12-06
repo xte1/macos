@@ -1,23 +1,21 @@
-name: Unpack to Main Root
+name: Unzip Henge
 on:
   workflow_dispatch:
 jobs:
-  unpack:
+  unzip:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Extract directly to root
+      - name: Extract zip
         run: |
-          unzip -o Henge-main-fixed.zip -d temp_extract/
-          shopt -s dotglob
-          mv temp_extract/Henge-main/* .
-          rm -rf temp_extract Henge-main-fixed.zip
-      - name: Push to main
+          mkdir -p extracted
+          unzip -o Henge-main-fixed.zip -d extracted/
+      - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Unpack Henge-main directly into main root"
+          git add extracted/
+          git commit -m "Extract Henge-main-fixed.zip" || true
           git push
